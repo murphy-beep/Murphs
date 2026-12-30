@@ -1,891 +1,325 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0d131a" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Murphs • Mandaditos</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
+  <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Mandaditos" />
-  <title>Murphs • Mandaditos</title>
-  <link rel="manifest" href="./manifest.json">
-<link rel="apple-touch-icon" href="./icon-512.png">
-<!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              bg: '#0f1419',
-              card: '#19222c',
-              cardLight: '#ffffff',
-              border: '#263341',
-            }
-          }
-        }
-      }
-    };
-  </script>
   <style>
-    * {
-      -webkit-tap-highlight-color: transparent;
-    }
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    }
-    /* Smooth scrolling for lists */
-    .custom-scroll::-webkit-scrollbar {
-      width: 4px;
-    }
-    .custom-scroll::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.35);
-      border-radius: 9999px;
-    }
-    @keyframes popIn {
-      0% { transform: scale(0.95); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .animate-pop {
-      animation: popIn 0.18s ease-out forwards;
-    }
-    .btn-press:active {
-      transform: scale(0.95);
-    }
+    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --ok:#16a34a; --warn:#d97706; --accent:#7c3aed; --blue:#2563eb; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); padding:14px; }
+    .wrap { max-width:480px; margin:0 auto; display:grid; gap:12px; }
+    .card { background:var(--card); border-radius:16px; padding:14px; }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    .meta-box { background:#064e3b; border:1px solid #10b98155; border-radius:16px; padding:16px; text-align:center; }
+    .meta-num { font-size:2.1rem; font-weight:800; margin:6px 0; }
+    .grid-btns { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+    button { border:0; border-radius:12px; padding:11px 8px; font-weight:700; color:#fff; cursor:pointer; font-size:.9rem; }
+    .btn-trip { background:var(--ok); }
+    .btn-other { background:var(--accent); }
+    .btn-tip { background:var(--warn); }
+    .btn-blue { background:var(--blue); }
+    .btn-sec { background:#334155; }
+    .btn-danger { background:#991b1b; }
+    input { width:100%; border-radius:10px; border:1px solid #334155; background:#0f172a; color:var(--text); padding:9px 10px; font-size:.9rem; }
+    label { font-size:.75rem; color:var(--muted); display:block; margin-bottom:4px; }
+    .list { display:grid; gap:6px; max-height:170px; overflow:auto; }
+    .item { display:flex; justify-content:space-between; align-items:center; background:#0f172a88; padding:8px 10px; border-radius:10px; font-size:.86rem; gap:6px; }
+    textarea { width:100%; min-height:96px; border-radius:12px; border:1px solid #334155; background:#0f172a; color:var(--text); padding:10px; font-size:.82rem; }
+    .muted { color:var(--muted); font-size:.8rem; }
+    .badge { font-size:.75rem; background:#0f172a; padding:4px 8px; border-radius:999px; color:#cbd5e1; }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 dark:bg-[#0d131a] dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-emerald-500/30">
-
-  <!-- Contenedor principal móvil optimizado para S25 Ultra -->
-  <div class="w-full max-w-md mx-auto min-h-screen flex flex-col px-3 pt-3 pb-6 gap-3">
-
-    <!-- 1. Encabezado superior -->
-    <header class="flex items-center justify-between gap-2 px-1">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <!-- Icono de moto/reparto inline SVG -->
-        <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0 text-emerald-500 dark:text-emerald-400">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="5.5" cy="17.5" r="3.5"/>
-            <circle cx="18.5" cy="17.5" r="3.5"/>
-            <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/>
-            <rect x="3" y="7" width="5" height="4" rx="1"/>
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-base font-extrabold tracking-tight leading-tight truncate text-slate-900 dark:text-white">
-            MURPHS <span class="text-emerald-500">•</span> MANDADITOS
-          </h1>
-          <p class="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
-            Honda Cargo 150
-          </p>
-        </div>
+<body>
+  <div class="wrap">
+    <div class="card row">
+      <div>
+        <div style="font-weight:800;">MURPHS • MANDADITOS</div>
+        <div class="muted">Honda Cargo 150 • Cd. del Carmen</div>
       </div>
-
-      <div class="flex items-center gap-2 shrink-0">
-        <span class="hidden sm:inline-block px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-300 dark:border-slate-700">
-          CD. DEL CARMEN
-        </span>
-        <!-- Botón de tema claro/oscuro -->
-        <button id="themeToggle" type="button" aria-label="Cambiar tema"
-          class="btn-press w-9 h-9 rounded-xl bg-white dark:bg-[#19222c] border border-slate-200 dark:border-slate-700/80 flex items-center justify-center text-amber-500 dark:text-amber-400 shadow-sm">
-          <!-- Sol (modo oscuro activo) -->
-          <svg id="iconSun" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-          </svg>
-          <!-- Luna (modo claro activo) -->
-          <svg id="iconMoon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
-          </svg>
-        </button>
-      </div>
-    </header>
-
-    <!-- Etiqueta ciudad en móvil angosto -->
-    <div class="sm:hidden -mt-2 px-1">
-      <span class="inline-block px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase bg-slate-200 text-slate-600 dark:bg-slate-800/90 dark:text-slate-400 border border-slate-300 dark:border-slate-700/70">
-        CD. DEL CARMEN, CAMP.
-      </span>
+      <div class="badge" id="sprintBadge">Sprint: 1/30</div>
     </div>
 
-    <!-- 2. Fila de 3 tarjetas superiores de estado -->
-    <section class="grid grid-cols-3 gap-2">
-      <!-- DÍAS SPRINT -->
-      <button id="btnSprint" type="button"
-        class="btn-press text-left p-2.5 rounded-2xl bg-white dark:bg-[#19222c] border border-slate-200 dark:border-slate-700/70 shadow-sm flex flex-col justify-between">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Días Sprint</span>
-        <div class="flex items-baseline gap-1 mt-1">
-          <span id="sprintDayLabel" class="text-base font-extrabold text-slate-900 dark:text-white">1/30</span>
+    <div class="card row">
+      <div>
+        <div class="muted">Fondo Deuda / Préstamos</div>
+        <div style="font-weight:800;" id="debtText">$350 / $8,416</div>
+      </div>
+      <button class="btn-sec" onclick="addDebtPayment()">+ Abonar $100</button>
+    </div>
+
+    <div class="meta-box">
+      <div class="muted" style="color:#a7f3d0;">META DEL SPRINT DIARIO</div>
+      <div class="meta-num" id="goalDisplay">$892.00</div>
+      <div id="remainText">Faltan: $892.00 (0%)</div>
+    </div>
+
+    <!-- Kilometraje y gasolina -->
+    <div class="card">
+      <div class="row" style="margin-bottom:8px;">
+        <strong>Honda Cargo 150 • Odómetro</strong>
+        <span class="badge" id="kmTotalBadge">0 km hoy</span>
+      </div>
+      <div class="grid-3">
+        <div>
+          <label for="kmStart">Km inicio</label>
+          <input id="kmStart" type="number" inputmode="numeric" placeholder="Ej. 21400" oninput="updateKm()" />
         </div>
-        <span class="text-[9px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">Historial / Cierre</span>
-      </button>
-
-      <!-- MOTO HONDA -->
-      <button id="btnMotoStatus" type="button"
-        class="btn-press text-left p-2.5 rounded-2xl bg-white dark:bg-[#19222c] border border-slate-200 dark:border-slate-700/70 shadow-sm flex flex-col justify-between">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Moto Honda</span>
-        <div class="flex items-center gap-1.5 mt-1">
-          <span id="motoDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
-          <span id="motoStatusLabel" class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 truncate">OK</span>
+        <div>
+          <label for="kmEnd">Km fin</label>
+          <input id="kmEnd" type="number" inputmode="numeric" placeholder="Ej. 21485" oninput="updateKm()" />
         </div>
-        <span class="text-[9px] text-slate-400 dark:text-slate-500 font-medium mt-0.5">Tocar p/ cambiar</span>
-      </button>
-
-      <!-- FONDO DEUDA -->
-      <button id="btnDebtFund" type="button"
-        class="btn-press text-left p-2.5 rounded-2xl bg-white dark:bg-[#19222c] border border-amber-500/30 dark:border-amber-500/30 shadow-sm flex flex-col justify-between">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Fondo Deuda</span>
-        <div class="mt-1">
-          <span id="debtFundValue" class="text-xs font-extrabold text-slate-900 dark:text-white block leading-tight">$350.00</span>
-          <span class="text-[9px] font-semibold text-slate-500 dark:text-slate-400">/ $8,416</span>
+        <div>
+          <label for="gasToday">Gas ($)</label>
+          <input id="gasToday" type="number" inputmode="decimal" placeholder="0" oninput="updateGas()" />
         </div>
-        <div class="w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-full mt-1 overflow-hidden">
-          <div id="debtFundBar" class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: 4%"></div>
+      </div>
+    </div>
+
+    <!-- Botones de viaje -->
+    <div class="card">
+      <div class="grid-btns">
+        <button class="btn-trip" onclick="addTrip(40)">+$40</button>
+        <button class="btn-trip" onclick="addTrip(45)">+$45</button>
+        <button class="btn-trip" onclick="addTrip(50)">+$50</button>
+        <button class="btn-trip" onclick="addTrip(55)">+$55</button>
+        <button class="btn-trip" onclick="addTrip(60)">+$60</button>
+        <button class="btn-trip" onclick="addTrip(70)">+$70</button>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <button class="btn-other" onclick="addCustomTrip()">Otro monto</button>
+        <button class="btn-tip" onclick="addTip()">+ Propina / extra</button>
+      </div>
+      <div class="row" style="margin-top:10px; background:#0f172a88; padding:8px 10px; border-radius:10px;">
+        <div>
+          <div style="font-size:.82rem; font-weight:700;">Corte de comida (4:00 pm)</div>
+          <div class="muted" id="lunchStatus">Sin registrar hoy</div>
         </div>
-      </button>
-    </section>
-
-    <!-- 3. Fila de 4 tarjetas de métricas del día -->
-    <section class="grid grid-cols-4 gap-2">
-      <!-- NETO -->
-      <div class="p-2.5 rounded-2xl bg-white dark:bg-[#19222c] border border-slate-200 dark:border-slate-700/70 shadow-sm flex flex-col items-center text-center">
-        <span class="text-[9px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Neto</span>
-        <span id="metricNet" class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums">$0</span>
-        <span class="text-[8px] text-slate-400 dark:text-slate-500 leading-none mt-0.5">Post-gastos</span>
+        <button class="btn-blue" style="padding:8px 12px;" onclick="saveLunchCut()">Registrar</button>
       </div>
-      <!-- ENVÍOS -->
-      <div class="p-2.5 rounded-2xl bg-white dark:bg-[#19222c] border border-slate-200 dark:border-slate-700/70 shadow-sm flex flex-col items-center text-center">
-        <span class="text-[9px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Envíos</span>
-        <span id="metricTrips" class="text-sm font-extrabold text-sky-600 dark:text-sky-400 mt-0.5 tabular-nums">0</span>
-        <span class="text-[8px] text-slate-400 dark:text-slate-500 leading-none mt-0.5">Realizados</span>
+    </div>
+
+    <!-- Viajes de hoy -->
+    <div class="card">
+      <div class="row" style="margin-bottom:8px;">
+        <strong>Viajes de hoy (<span id="tripCount">0</span>)</strong>
+        <span class="muted">Bruto: <strong id="grossText">$0</strong></span>
       </div>
-      <!-- PROPINA -->
-      <div class="p-2.5 rounded-2xl bg-white dark:bg-[#19222c] border border-slate-200 dark:border-slate-700/70 shadow-sm flex flex-col items-center text-center">
-        <span class="text-[9px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Propina</span>
-        <span id="metricTips" class="text-sm font-extrabold text-amber-500 dark:text-amber-400 mt-0.5 tabular-nums">$0</span>
-        <span class="text-[8px] text-slate-400 dark:text-slate-500 leading-none mt-0.5">Extras</span>
+      <div class="list" id="tripList"></div>
+      <div class="grid-3" style="margin-top:10px;">
+        <button class="btn-sec" onclick="undoTrip()">Deshacer</button>
+        <button class="btn-sec" onclick="addExpense()">+ Taller/Extra</button>
+        <button class="btn-danger" onclick="closeDay()">Cerrar día</button>
       </div>
-      <!-- GASTOS -->
-      <div class="p-2.5 rounded-2xl bg-white dark:bg-[#19222c] border border-slate-200 dark:border-slate-700/70 shadow-sm flex flex-col items-center text-center">
-        <span class="text-[9px] font-bold uppercase tracking-wider text-rose-500 dark:text-rose-400">Gastos</span>
-        <span id="metricExpenses" class="text-sm font-extrabold text-rose-500 dark:text-rose-400 mt-0.5 tabular-nums">$0</span>
-        <span class="text-[8px] text-slate-400 dark:text-slate-500 leading-none mt-0.5">Gas/Moto</span>
+    </div>
+
+    <!-- Corte de 4 líneas -->
+    <div class="card">
+      <div class="row" style="margin-bottom:6px;">
+        <strong>Corte de 4 líneas</strong>
+        <button class="btn-sec" style="padding:6px 10px;" onclick="copyReport()">Copiar</button>
       </div>
-    </section>
+      <textarea id="reportBox" readonly></textarea>
+    </div>
 
-    <!-- 4. Tarjeta principal de Meta del Sprint Diario -->
-    <section class="p-4 rounded-3xl bg-white dark:bg-[#19222c] border border-emerald-500/25 dark:border-emerald-500/25 shadow-sm relative overflow-hidden">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          Meta del Sprint Diario
-        </span>
-        <button id="btnEditGoal" type="button"
-          class="btn-press text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-          Editar meta
-        </button>
+    <!-- Historial guardado -->
+    <div class="card">
+      <div class="row" style="margin-bottom:8px;">
+        <strong>Historial (<span id="histCount">0</span> días)</strong>
+        <button class="btn-blue" style="padding:6px 10px; font-size:.8rem;" onclick="copyWeek()">Exportar / Copiar</button>
       </div>
-
-      <button id="goalAmountBtn" type="button" class="block w-full text-left mt-1 btn-press">
-        <div id="goalAmountDisplay" class="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums">
-          $800.00
-        </div>
-      </button>
-
-      <!-- Barra de progreso -->
-      <div class="w-full h-3.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-3 overflow-hidden p-0.5">
-        <div id="goalProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
-      </div>
-
-      <div class="flex items-center justify-between mt-2 gap-2">
-        <p id="goalStatusText" class="text-xs font-bold text-slate-700 dark:text-slate-200">
-          Faltan: $800.00 (0%)
-        </p>
-      </div>
-      <p class="text-[11px] text-emerald-600/90 dark:text-emerald-400/90 font-medium mt-1">
-        ¡A por los 12 sobres y saldar Coppel/Préstamo!
-      </p>
-    </section>
-
-    <!-- 5. Botonera rápida para registrar viajes -->
-    <section class="flex flex-col gap-2">
-      <!-- Fila 1: $40, $45, $50 -->
-      <div class="grid grid-cols-3 gap-2">
-        <button type="button" data-trip="40"
-          class="quick-trip btn-press h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-lg shadow-sm shadow-emerald-900/30 border border-emerald-400/20">
-          $40
-        </button>
-        <button type="button" data-trip="45"
-          class="quick-trip btn-press h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-lg shadow-sm shadow-emerald-900/30 border border-emerald-400/20">
-          $45
-        </button>
-        <button type="button" data-trip="50"
-          class="quick-trip btn-press h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-lg shadow-sm shadow-emerald-900/30 border border-emerald-400/20">
-          $50
-        </button>
-      </div>
-
-      <!-- Fila 2: $55, $60, $70, Otro (morado), + Propina (dorado) -->
-      <div class="grid grid-cols-5 gap-1.5">
-        <button type="button" data-trip="55"
-          class="quick-trip btn-press h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-base shadow-sm shadow-emerald-900/30 border border-emerald-400/20">
-          $55
-        </button>
-        <button type="button" data-trip="60"
-          class="quick-trip btn-press h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-base shadow-sm shadow-emerald-900/30 border border-emerald-400/20">
-          $60
-        </button>
-        <button type="button" data-trip="70"
-          class="quick-trip btn-press h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-base shadow-sm shadow-emerald-900/30 border border-emerald-400/20">
-          $70
-        </button>
-        <button id="btnCustomTrip" type="button"
-          class="btn-press h-14 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-sm shadow-purple-900/30 border border-purple-400/20 flex flex-col items-center justify-center leading-tight">
-          <span class="text-sm leading-none mb-0.5">+</span>
-          Otro
-        </button>
-        <button id="btnAddTip" type="button"
-          class="btn-press h-14 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[10px] shadow-sm shadow-amber-900/30 border border-amber-300/30 flex flex-col items-center justify-center leading-tight">
-          <span class="text-sm leading-none mb-0.5">$</span>
-          Propina
-        </button>
-      </div>
-    </section>
-
-    <!-- 6. Sección VIAJES DE HOY -->
-    <section class="flex-1 flex flex-col p-3.5 rounded-3xl bg-white dark:bg-[#19222c] border border-slate-200 dark:border-slate-700/70 shadow-sm min-h-[150px]">
-      <div class="flex items-center justify-between mb-2">
-        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-          Viajes de Hoy
-        </h2>
-        <span id="grossDisplay" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
-          Ingreso bruto: $0.00
-        </span>
-      </div>
-
-      <div id="entriesList" class="custom-scroll flex-1 max-h-48 overflow-y-auto space-y-1.5 pr-1">
-        <!-- Renderizado por JS -->
-      </div>
-    </section>
-
-    <!-- 7. Botones de acción inferiores -->
-    <section class="grid grid-cols-3 gap-2">
-      <button id="btnUndo" type="button"
-        class="btn-press py-3 px-2 rounded-2xl bg-white dark:bg-[#19222c] border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 font-bold text-xs shadow-sm flex items-center justify-center gap-1">
-        Deshacer
-      </button>
-      <button id="btnExpense" type="button"
-        class="btn-press py-3 px-2 rounded-2xl bg-rose-500/15 dark:bg-rose-500/20 border border-rose-500/30 text-rose-600 dark:text-rose-300 font-bold text-xs shadow-sm flex items-center justify-center gap-1">
-        Registrar Gasto
-      </button>
-      <button id="btnResetDay" type="button"
-        class="btn-press py-3 px-2 rounded-2xl bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs shadow-sm flex items-center justify-center gap-1">
-        Reiniciar Día
-      </button>
-    </section>
-
-    <!-- Botón Copiar Corte (4 líneas) -->
-    <button id="btnCopyReport" type="button"
-      class="btn-press w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-md shadow-emerald-900/25 border border-emerald-400/25 flex items-center justify-center gap-2">
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
-        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
-      </svg>
-      Copiar Corte (4 líneas)
-    </button>
-
-  </div>
-
-  <!-- Toast de notificación -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-200 whitespace-nowrap">
-    Listo
-  </div>
-
-  <!-- Modal reutilizable -->
-  <div id="modalOverlay" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs hidden items-end sm:items-center justify-center p-3">
-    <div id="modalContent" class="animate-pop w-full max-w-sm rounded-3xl bg-white dark:bg-[#19222c] border border-slate-200 dark:border-slate-700 p-5 shadow-2xl">
-      <!-- Contenido dinámico -->
+      <div class="list" id="histList"></div>
     </div>
   </div>
 
   <script>
-    (function () {
-      'use strict';
+    const KEY = "murphs_mandaditos_v2";
+    const GOAL = 892;
+    const DEBT_TOTAL = 8416;
 
-      const STORAGE_KEY = 'murphs_mandaditos_v1';
-      const DEBT_GOAL = 8416;
+    const defaultState = {
+      day: 1,
+      debtPaid: 350,
+      trips: [],
+      tips: 0,
+      gas: 0,
+      otherExp: 0,
+      kmStart: "",
+      kmEnd: "",
+      lunchCut: null,
+      history: []
+    };
 
-      // Estado inicial
-      const defaultState = {
-        theme: 'dark',
-        dailyGoal: 800,
-        sprintDay: 1,
-        sprintTotal: 30,
-        motoStatus: 'OK', // OK | Revisar aceite | Taller
-        debtFund: 350,
-        entries: [], // { id, time, type: 'trip'|'tip'|'expense', amount, category? }
-        history: [], // { date, sprintDay, gross, tips, expenses, net, trips, surplus }
-        lastAutoSurplusApplied: 0
-      };
+    const state = Object.assign({}, defaultState, JSON.parse(localStorage.getItem(KEY) || "null") || {});
 
-      let state = loadState();
-
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return structuredClone(defaultState);
-          const parsed = JSON.parse(raw);
-          return { ...structuredClone(defaultState), ...parsed };
-        } catch (e) {
-          console.error('Error al cargar localStorage:', e);
-          return structuredClone(defaultState);
-        }
-      }
-
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {
-          console.error('Error al guardar localStorage:', e);
-        }
-      }
-
-      // Utilidades de formato
-      function fmtMoney(n, decimals = 2) {
-        const val = Number(n) || 0;
-        return '$' + val.toLocaleString('es-MX', {
-          minimumFractionDigits: decimals,
-          maximumFractionDigits: decimals
-        });
-      }
-
-      function getCurrentTime() {
-        const now = new Date();
-        return now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false });
-      }
-
-      function getTodayLabel() {
-        const now = new Date();
-        const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-        return `${now.getDate()} ${months[now.getMonth()]}`;
-      }
-
-      function showToast(msg) {
-        const t = document.getElementById('toast');
-        t.textContent = msg;
-        t.classList.remove('opacity-0', 'pointer-events-none');
-        t.classList.add('opacity-100');
-        clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(() => {
-          t.classList.remove('opacity-100');
-          t.classList.add('opacity-0', 'pointer-events-none');
-        }, 2200);
-      }
-
-      // Tema claro/oscuro
-      function applyTheme() {
-        const html = document.documentElement;
-        const iconSun = document.getElementById('iconSun');
-        const iconMoon = document.getElementById('iconMoon');
-        if (state.theme === 'dark') {
-          html.classList.add('dark');
-          iconSun.classList.remove('hidden');
-          iconMoon.classList.add('hidden');
-        } else {
-          html.classList.remove('dark');
-          iconSun.classList.add('hidden');
-          iconMoon.classList.remove('hidden');
-        }
-      }
-
-      // Cálculos del día
-      function calcTotals() {
-        let gross = 0;
-        let tips = 0;
-        let expenses = 0;
-        let tripsCount = 0;
-        let gas = 0;
-        let taller = 0;
-        let colchon = 0;
-
-        for (const item of state.entries) {
-          if (item.type === 'trip') {
-            gross += item.amount;
-            tripsCount += 1;
-          } else if (item.type === 'tip') {
-            tips += item.amount;
-          } else if (item.type === 'expense') {
-            expenses += item.amount;
-            if (item.category === 'Gasolina') gas += item.amount;
-            else if (item.category === 'Taller/Aceite') taller += item.amount;
-            else if (item.category === 'Colchón Moto') colchon += item.amount;
-          }
-        }
-
-        const totalIncome = gross + tips;
-        const net = totalIncome - expenses;
-        const surplus = Math.max(0, totalIncome - state.dailyGoal);
-        const sobres = Math.min(state.dailyGoal, Math.max(0, totalIncome));
-
-        return { gross, tips, expenses, tripsCount, totalIncome, net, surplus, sobres, gas, taller, colchon };
-      }
-
-      // Actualiza automáticamente Fondo Deuda con excedentes arriba de la meta diaria
-      function syncAutoSurplus() {
-        const { surplus } = calcTotals();
-        const diff = surplus - (state.lastAutoSurplusApplied || 0);
-        if (diff !== 0) {
-          state.debtFund = Math.max(0, (state.debtFund || 0) + diff);
-          state.lastAutoSurplusApplied = surplus;
-        }
-      }
-
-      // Renderizado completo de la UI
-      function render() {
-        const t = calcTotals();
-
-        // Encabezado y tarjetas de estado
-        document.getElementById('sprintDayLabel').textContent = `${state.sprintDay}/${state.sprintTotal}`;
-
-        const motoLabel = document.getElementById('motoStatusLabel');
-        const motoDot = document.getElementById('motoDot');
-        motoLabel.textContent = state.motoStatus;
-        if (state.motoStatus === 'OK') {
-          motoLabel.className = 'text-sm font-extrabold text-emerald-600 dark:text-emerald-400 truncate';
-          motoDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
-        } else if (state.motoStatus === 'Revisar aceite') {
-          motoLabel.className = 'text-xs font-extrabold text-amber-500 dark:text-amber-400 truncate';
-          motoDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
-        } else {
-          motoLabel.className = 'text-sm font-extrabold text-rose-500 dark:text-rose-400 truncate';
-          motoDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
-        }
-
-        document.getElementById('debtFundValue').textContent = fmtMoney(state.debtFund, 2);
-        const debtPct = Math.min(100, Math.max(0, (state.debtFund / DEBT_GOAL) * 100));
-        document.getElementById('debtFundBar').style.width = `${debtPct}%`;
-
-        // Métricas del día
-        document.getElementById('metricNet').textContent = fmtMoney(t.net, 0);
-        document.getElementById('metricTrips').textContent = t.tripsCount;
-        document.getElementById('metricTips').textContent = fmtMoney(t.tips, 0);
-        document.getElementById('metricExpenses').textContent = fmtMoney(t.expenses, 0);
-
-        // Meta diaria
-        document.getElementById('goalAmountDisplay').textContent = fmtMoney(state.dailyGoal, 2);
-        const pct = state.dailyGoal > 0 ? Math.min(100, (t.totalIncome / state.dailyGoal) * 100) : 0;
-        document.getElementById('goalProgressBar').style.width = `${pct}%`;
-
-        const statusEl = document.getElementById('goalStatusText');
-        if (t.totalIncome >= state.dailyGoal) {
-          statusEl.textContent = `¡Meta superada! Extra para Fondo Deuda: ${fmtMoney(t.surplus, 2)}`;
-          statusEl.className = 'text-xs font-bold text-emerald-600 dark:text-emerald-400';
-        } else {
-          const faltan = state.dailyGoal - t.totalIncome;
-          statusEl.textContent = `Faltan: ${fmtMoney(faltan, 2)} (${Math.round(pct)}%)`;
-          statusEl.className = 'text-xs font-bold text-slate-700 dark:text-slate-200';
-        }
-
-        // Ingreso bruto
-        document.getElementById('grossDisplay').textContent = `Ingreso bruto: ${fmtMoney(t.gross, 2)}`;
-
-        // Lista de viajes
-        const list = document.getElementById('entriesList');
-        if (!state.entries.length) {
-          list.innerHTML = `
-            <div class="py-8 text-center text-xs font-medium text-slate-400 dark:text-slate-500">
-              Aún sin viajes registrados. ¡Dale gas!
-            </div>
-          `;
-        } else {
-          list.innerHTML = state.entries
-            .slice()
-            .reverse()
-            .map((entry) => {
-              let badge = '';
-              let amountClass = '';
-              let prefix = '+';
-              if (entry.type === 'trip') {
-                badge = '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Envío</span>';
-                amountClass = 'text-emerald-600 dark:text-emerald-400';
-              } else if (entry.type === 'tip') {
-                badge = '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">Propina</span>';
-                amountClass = 'text-amber-500 dark:text-amber-400';
-              } else {
-                const cat = entry.category ? ` · ${entry.category}` : '';
-                badge = `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/15 text-rose-500 dark:text-rose-400">Gasto${cat}</span>`;
-                amountClass = 'text-rose-500 dark:text-rose-400';
-                prefix = '-';
-              }
-              return `
-                <div class="flex items-center justify-between px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/50">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="text-[10px] font-semibold text-slate-400 tabular-nums shrink-0">${entry.time}</span>
-                    ${badge}
-                  </div>
-                  <span class="text-xs font-extrabold tabular-nums ${amountClass}">${prefix}${fmtMoney(entry.amount, 2)}</span>
-                </div>
-              `;
-            })
-            .join('');
-        }
-      }
-
-      // Agregar registro
-      function addEntry(type, amount, category = '') {
-        const val = parseFloat(amount);
-        if (isNaN(val) || val <= 0) {
-          showToast('Ingresa un monto válido');
-          return;
-        }
-        state.entries.push({
-          id: Date.now() + Math.random(),
-          time: getCurrentTime(),
-          type,
-          amount: Math.round(val * 100) / 100,
-          category
-        });
-        syncAutoSurplus();
-        saveState();
-        render();
-
-        if (type === 'trip') showToast(`Envío +${fmtMoney(val, 0)}`);
-        else if (type === 'tip') showToast(`Propina +${fmtMoney(val, 0)}`);
-        else showToast(`Gasto -${fmtMoney(val, 0)}`);
-      }
-
-      // Modales
-      const modalOverlay = document.getElementById('modalOverlay');
-      const modalContent = document.getElementById('modalContent');
-
-      function openModal(html) {
-        modalContent.innerHTML = html;
-        modalOverlay.classList.remove('hidden');
-        modalOverlay.classList.add('flex');
-      }
-
-      function closeModal() {
-        modalOverlay.classList.add('hidden');
-        modalOverlay.classList.remove('flex');
-      }
-
-      modalOverlay.addEventListener('click', (e) => {
-        if (e.target === modalOverlay) closeModal();
-      });
-
-      // Modal monto personalizado (viaje)
-      function openCustomAmountModal(type) {
-        const isTip = type === 'tip';
-        openModal(`
-          <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-1">
-            ${isTip ? 'Agregar Propina / Extra' : 'Viaje Personalizado'}
-          </h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
-            ${isTip ? 'Registra propinas o ingreso extra de hoy.' : 'Ingresa el cobro de este mandadito.'}
-          </p>
-          <input id="modalAmountInput" type="number" inputmode="decimal" step="any" placeholder="Ej. 85"
-            class="w-full px-3.5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-lg font-extrabold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <div class="grid grid-cols-2 gap-2 mt-4">
-            <button type="button" id="modalCancel" class="py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs">Cancelar</button>
-            <button type="button" id="modalSave" class="py-2.5 rounded-xl ${isTip ? 'bg-amber-500 text-slate-950' : 'bg-purple-600 text-white'} font-extrabold text-xs">Guardar</button>
-          </div>
-        `);
-        const input = document.getElementById('modalAmountInput');
-        setTimeout(() => input.focus(), 50);
-        document.getElementById('modalCancel').onclick = closeModal;
-        document.getElementById('modalSave').onclick = () => {
-          addEntry(type, input.value);
-          closeModal();
-        };
-      }
-
-      // Modal gasto
-      function openExpenseModal() {
-        openModal(`
-          <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-1">Registrar Gasto</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Descuenta del neto de hoy y se incluye en tu corte.</p>
-          <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Categoría</label>
-          <div class="grid grid-cols-2 gap-1.5 mb-3" id="expenseCats">
-            <button type="button" data-cat="Gasolina" class="cat-btn py-2 rounded-xl text-xs font-bold border border-rose-500 bg-rose-500/15 text-rose-600 dark:text-rose-300">Gasolina</button>
-            <button type="button" data-cat="Taller/Aceite" class="cat-btn py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Taller/Aceite</button>
-            <button type="button" data-cat="Colchón Moto" class="cat-btn py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Colchón Moto</button>
-            <button type="button" data-cat="Otro" class="cat-btn py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Otro</button>
-          </div>
-          <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Monto ($)</label>
-          <input id="modalExpenseAmount" type="number" inputmode="decimal" step="any" placeholder="Ej. 100"
-            class="w-full px-3.5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-lg font-extrabold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500" />
-          <div class="grid grid-cols-2 gap-2 mt-4">
-            <button type="button" id="modalCancel" class="py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs">Cancelar</button>
-            <button type="button" id="modalSaveExpense" class="py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs">Registrar</button>
-          </div>
-        `);
-
-        let selectedCat = 'Gasolina';
-        const catBtns = modalContent.querySelectorAll('.cat-btn');
-        catBtns.forEach((btn) => {
-          btn.onclick = () => {
-            selectedCat = btn.dataset.cat;
-            catBtns.forEach((b) => {
-              b.className = 'cat-btn py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
-            });
-            btn.className = 'cat-btn py-2 rounded-xl text-xs font-bold border border-rose-500 bg-rose-500/15 text-rose-600 dark:text-rose-300';
-          };
-        });
-
-        const input = document.getElementById('modalExpenseAmount');
-        setTimeout(() => input.focus(), 50);
-        document.getElementById('modalCancel').onclick = closeModal;
-        document.getElementById('modalSaveExpense').onclick = () => {
-          addEntry('expense', input.value, selectedCat);
-          closeModal();
-        };
-      }
-
-      // Modal Editar Meta Diaria
-      function openEditGoalModal() {
-        openModal(`
-          <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-1">Editar Meta Diaria</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Tu base es $800; súbela en días fuertes del sprint.</p>
-          <input id="modalGoalInput" type="number" inputmode="decimal" step="10" value="${state.dailyGoal}"
-            class="w-full px-3.5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-lg font-extrabold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <div class="grid grid-cols-2 gap-2 mt-4">
-            <button type="button" id="modalCancel" class="py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs">Cancelar</button>
-            <button type="button" id="modalSaveGoal" class="py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold text-xs">Actualizar</button>
-          </div>
-        `);
-        const input = document.getElementById('modalGoalInput');
-        setTimeout(() => input.focus(), 50);
-        document.getElementById('modalCancel').onclick = closeModal;
-        document.getElementById('modalSaveGoal').onclick = () => {
-          const v = parseFloat(input.value);
-          if (!isNaN(v) && v > 0) {
-            state.dailyGoal = v;
-            syncAutoSurplus();
-            saveState();
-            render();
-            showToast(`Meta diaria: ${fmtMoney(v, 0)}`);
-          }
-          closeModal();
-        };
-      }
-
-      // Modal Fondo Deuda
-      function openDebtFundModal() {
-        openModal(`
-          <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-1">Fondo Deuda (Coppel + Préstamo)</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Meta total: $8,416. Los excedentes arriba de tu meta diaria se suman aquí automáticamente.</p>
-          <input id="modalDebtInput" type="number" inputmode="decimal" step="any" value="${state.debtFund.toFixed(2)}"
-            class="w-full px-3.5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-lg font-extrabold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          <div class="grid grid-cols-2 gap-2 mt-4">
-            <button type="button" id="modalCancel" class="py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs">Cancelar</button>
-            <button type="button" id="modalSaveDebt" class="py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs">Guardar Fondo</button>
-          </div>
-        `);
-        const input = document.getElementById('modalDebtInput');
-        setTimeout(() => input.focus(), 50);
-        document.getElementById('modalCancel').onclick = closeModal;
-        document.getElementById('modalSaveDebt').onclick = () => {
-          const v = parseFloat(input.value);
-          if (!isNaN(v) && v >= 0) {
-            state.debtFund = Math.round(v * 100) / 100;
-            saveState();
-            render();
-            showToast(`Fondo Deuda: ${fmtMoney(state.debtFund, 2)}`);
-          }
-          closeModal();
-        };
-      }
-
-      // Modal Sprint / Historial / Cierre de día
-      function openSprintModal() {
-        const histHtml = state.history.length
-          ? state.history
-              .slice()
-              .reverse()
-              .map(
-                (h) => `
-              <div class="flex items-center justify-between p-2 rounded-xl bg-slate-100 dark:bg-slate-800/70 text-[11px]">
-                <div>
-                  <span class="font-bold text-slate-800 dark:text-slate-200">Día ${h.sprintDay}</span>
-                  <span class="text-slate-400"> · ${h.date}</span>
-                </div>
-                <div class="text-right font-bold tabular-nums">
-                  <span class="text-emerald-600 dark:text-emerald-400">${fmtMoney(h.net, 0)} neto</span>
-                  <span class="text-slate-400"> (${h.trips} viajes)</span>
-                </div>
-              </div>
-            `
-              )
-              .join('')
-          : '<p class="text-xs text-slate-400 text-center py-3">Aún no hay cierres guardados.</p>';
-
-        openModal(`
-          <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-1">Días Sprint (${state.sprintDay}/${state.sprintTotal})</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Guarda el cierre de hoy en tu historial y avanza al siguiente día del sprint.</p>
-          <div class="flex items-center gap-2 mb-3">
-            <button type="button" id="btnPrevDay" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">-1 Día</button>
-            <button type="button" id="btnNextDay" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">+1 Día</button>
-            <button type="button" id="btnCloseDay" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Cerrar y Guardar Día</button>
-          </div>
-          <div class="max-h-40 overflow-y-auto custom-scroll space-y-1.5 mb-3">
-            ${histHtml}
-          </div>
-          <button type="button" id="modalClose" class="w-full py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs">Cerrar</button>
-        `);
-
-        document.getElementById('modalClose').onclick = closeModal;
-        document.getElementById('btnPrevDay').onclick = () => {
-          state.sprintDay = Math.max(1, state.sprintDay - 1);
-          saveState();
-          render();
-          openSprintModal();
-        };
-        document.getElementById('btnNextDay').onclick = () => {
-          state.sprintDay = Math.min(state.sprintTotal, state.sprintDay + 1);
-          saveState();
-          render();
-          openSprintModal();
-        };
-        document.getElementById('btnCloseDay').onclick = () => {
-          const t = calcTotals();
-          state.history.push({
-            date: getTodayLabel(),
-            sprintDay: state.sprintDay,
-            gross: t.gross,
-            tips: t.tips,
-            expenses: t.expenses,
-            net: t.net,
-            trips: t.tripsCount,
-            surplus: t.surplus
-          });
-          state.sprintDay = Math.min(state.sprintTotal, state.sprintDay + 1);
-          state.entries = [];
-          state.lastAutoSurplusApplied = 0;
-          saveState();
-          render();
-          closeModal();
-          showToast('Cierre guardado en historial');
-        };
-      }
-
-      // Modal Reiniciar Día (sin confirm() nativo)
-      function openResetModal() {
-        openModal(`
-          <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-1">¿Reiniciar día actual?</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
-            Se borrarán los viajes, propinas y gastos de hoy. Tu historial y tu contador de Días Sprint no se perderán.
-          </p>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="modalCancel" class="py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs">Cancelar</button>
-            <button type="button" id="modalConfirmReset" class="py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs">Sí, reiniciar</button>
-          </div>
-        `);
-        document.getElementById('modalCancel').onclick = closeModal;
-        document.getElementById('modalConfirmReset').onclick = () => {
-          // Revierte excedente automático de hoy para no duplicar si reinicia
-          const diff = state.lastAutoSurplusApplied || 0;
-          state.debtFund = Math.max(0, state.debtFund - diff);
-          state.lastAutoSurplusApplied = 0;
-          state.entries = [];
-          saveState();
-          render();
-          closeModal();
-          showToast('Día reiniciado');
-        };
-      }
-
-      // Copiar corte de 4 líneas al portapapeles
-      function copyFourLineReport() {
-        const t = calcTotals();
-        const fecha = getTodayLabel();
-        const text =
-`Corte ${fecha} — Entrada: $${t.gross.toFixed(2)} | Extras/obra: $${t.tips.toFixed(2)} (Meta: $${state.dailyGoal})
-Moto: Gas $${t.gas.toFixed(2)} | Extra/taller: $${t.taller.toFixed(2)} | Colchón: $${t.colchon.toFixed(2)}
-Sobres: $${t.sobres.toFixed(2)} -> [Sobres 1-12] / Préstamo Coppel: $${t.surplus.toFixed(2)}
-Notas: Turno en Honda Cargo 150`;
-
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          showToast('Corte de 4 líneas copiado');
-        } catch (err) {
-          showToast('No se pudo copiar');
-        }
-        document.body.removeChild(ta);
-      }
-
-      // Eventos
-      document.getElementById('themeToggle').addEventListener('click', () => {
-        state.theme = state.theme === 'dark' ? 'light' : 'dark';
-        applyTheme();
-        saveState();
-      });
-
-      document.querySelectorAll('.quick-trip').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          addEntry('trip', btn.dataset.trip);
-        });
-      });
-
-      document.getElementById('btnCustomTrip').addEventListener('click', () => openCustomAmountModal('trip'));
-      document.getElementById('btnAddTip').addEventListener('click', () => openCustomAmountModal('tip'));
-      document.getElementById('btnExpense').addEventListener('click', openExpenseModal);
-      document.getElementById('btnEditGoal').addEventListener('click', openEditGoalModal);
-      document.getElementById('goalAmountBtn').addEventListener('click', openEditGoalModal);
-      document.getElementById('btnDebtFund').addEventListener('click', openDebtFundModal);
-      document.getElementById('btnSprint').addEventListener('click', openSprintModal);
-      document.getElementById('btnResetDay').addEventListener('click', openResetModal);
-      document.getElementById('btnCopyReport').addEventListener('click', copyFourLineReport);
-
-      document.getElementById('btnMotoStatus').addEventListener('click', () => {
-        const statuses = ['OK', 'Revisar aceite', 'Taller'];
-        const nextIdx = (statuses.indexOf(state.motoStatus) + 1) % statuses.length;
-        state.motoStatus = statuses[nextIdx];
-        saveState();
-        render();
-        showToast(`Moto Honda: ${state.motoStatus}`);
-      });
-
-      document.getElementById('btnUndo').addEventListener('click', () => {
-        if (!state.entries.length) {
-          showToast('Nada que deshacer');
-          return;
-        }
-        state.entries.pop();
-        syncAutoSurplus();
-        saveState();
-        render();
-        showToast('Último registro eliminado');
-      });
-
-      // Inicialización
-      applyTheme();
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(state));
       render();
-    })();
+    }
+
+    function addTrip(amount) { state.trips.push(amount); save(); }
+    function addCustomTrip() {
+      const v = Number(prompt("Monto del viaje:"));
+      if (v > 0) { state.trips.push(v); save(); }
+    }
+    function addTip() {
+      const v = Number(prompt("Propina / extra:"));
+      if (v > 0) { state.tips += v; save(); }
+    }
+    function addExpense() {
+      const v = Number(prompt("Gasto extra / taller (la gasolina va arriba):"));
+      if (v > 0) { state.otherExp += v; save(); }
+    }
+    function updateKm() {
+      state.kmStart = document.getElementById("kmStart").value;
+      state.kmEnd = document.getElementById("kmEnd").value;
+      localStorage.setItem(KEY, JSON.stringify(state));
+      renderKmAndReport();
+    }
+    function updateGas() {
+      state.gas = Number(document.getElementById("gasToday").value) || 0;
+      localStorage.setItem(KEY, JSON.stringify(state));
+      renderKmAndReport();
+    }
+    function saveLunchCut() {
+      const tripsSum = state.trips.reduce((a, b) => a + b, 0);
+      const gross = tripsSum + state.tips;
+      const now = new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+      state.lunchCut = { time: now, gross, count: state.trips.length };
+      save();
+    }
+    function addDebtPayment() {
+      state.debtPaid = Math.min(DEBT_TOTAL, state.debtPaid + 100);
+      save();
+    }
+    function undoTrip() { state.trips.pop(); save(); }
+
+    function closeDay() {
+      const tripsSum = state.trips.reduce((a, b) => a + b, 0);
+      const gross = tripsSum + state.tips;
+      if (gross === 0 && !confirm("El día está en $0. ¿Seguro que quieres cerrarlo y avanzar?")) return;
+      if (!confirm("¿Cerrar el día y guardarlo en el historial?")) return;
+
+      const kmDiff = getKmDiff();
+      const today = new Date().toLocaleDateString("es-MX", { day: "2-digit", month: "short" });
+      state.history.unshift({
+        date: today,
+        dayNum: state.day,
+        tripsCount: state.trips.length,
+        tripsSum,
+        tips: state.tips,
+        gross,
+        gas: state.gas,
+        otherExp: state.otherExp,
+        kmStart: state.kmStart || "-",
+        kmEnd: state.kmEnd || "-",
+        kmDiff,
+        lunch: state.lunchCut
+      });
+
+      state.trips = [];
+      state.tips = 0;
+      state.gas = 0;
+      state.otherExp = 0;
+      state.kmStart = state.kmEnd || "";
+      state.kmEnd = "";
+      state.lunchCut = null;
+      state.day = Math.min(30, state.day + 1);
+      save();
+    }
+
+    function getKmDiff() {
+      const s = Number(state.kmStart);
+      const e = Number(state.kmEnd);
+      if (s > 0 && e >= s) return e - s;
+      return 0;
+    }
+
+    function copyReport() {
+      const box = document.getElementById("reportBox");
+      box.select();
+      navigator.clipboard?.writeText(box.value);
+    }
+
+    function copyWeek() {
+      if (!state.history.length) return alert("Aún no hay días cerrados en el historial.");
+      const lines = state.history.map(h =>
+        `${h.date} (D${h.dayNum}): $${h.gross} (${h.tripsCount} viajes) | Comida: ${h.lunch ? "$" + h.lunch.gross : "-"} | Km: ${h.kmDiff} | Gas: $${h.gas}`
+      );
+      navigator.clipboard?.writeText("Historial Murphs • Mandaditos\n" + lines.join("\n"));
+      alert("Historial copiado al portapapeles.");
+    }
+
+    function renderKmAndReport() {
+      const tripsSum = state.trips.reduce((a, b) => a + b, 0);
+      const gross = tripsSum + state.tips;
+      const surplus = Math.max(0, gross - GOAL);
+      const kmDiff = getKmDiff();
+
+      document.getElementById("kmTotalBadge").textContent = `${kmDiff} km hoy`;
+      const today = new Date().toLocaleDateString("es-MX", { day: "2-digit", month: "short" });
+      const lunchTxt = state.lunchCut ? ` | Comida (${state.lunchCut.time}): $${state.lunchCut.gross}` : "";
+      document.getElementById("reportBox").value =
+`Corte ${today} — Entrada: $${tripsSum.toFixed(2)} | Extras/obra: $${state.tips.toFixed(2)} (Meta: $${GOAL})
+Moto: Gas $${state.gas.toFixed(2)} | Extra/taller: $${state.otherExp.toFixed(2)} | Km: ${kmDiff}
+Sobres: $${Math.min(gross, GOAL).toFixed(2)} -> [Sobres 1-12] / Préstamo Coppel: $${surplus.toFixed(2)}
+Notas: Turno en Honda Cargo 150${lunchTxt}`;
+    }
+
+    function render() {
+      const tripsSum = state.trips.reduce((a, b) => a + b, 0);
+      const gross = tripsSum + state.tips;
+      const pct = Math.min(100, Math.round((gross / GOAL) * 100));
+      const rem = Math.max(0, GOAL - gross);
+
+      document.getElementById("sprintBadge").textContent = `Sprint: ${state.day}/30`;
+      document.getElementById("debtText").textContent = `$${state.debtPaid} / $${DEBT_TOTAL}`;
+      document.getElementById("goalDisplay").textContent = `$${GOAL.toFixed(2)}`;
+      document.getElementById("remainText").textContent = `Faltan: $${rem.toFixed(2)} (${pct}%)`;
+      document.getElementById("tripCount").textContent = state.trips.length;
+      document.getElementById("grossText").textContent = `$${gross}`;
+
+      document.getElementById("kmStart").value = state.kmStart;
+      document.getElementById("kmEnd").value = state.kmEnd;
+      document.getElementById("gasToday").value = state.gas || "";
+
+      document.getElementById("lunchStatus").textContent = state.lunchCut
+        ? `${state.lunchCut.time}: $${state.lunchCut.gross} (${state.lunchCut.count} viajes)`
+        : "Sin registrar hoy";
+
+      const list = document.getElementById("tripList");
+      list.innerHTML = state.trips.length
+        ? state.trips.map((t, i) => `<div class="item"><span>Viaje #${i + 1}</span><strong>$${t}</strong></div>`).join("")
+        : `<div class="muted" style="text-align:center; padding:8px;">Aún sin viajes hoy. ¡Dale gas!</div>`;
+
+      document.getElementById("histCount").textContent = state.history.length;
+      const hList = document.getElementById("histList");
+      hList.innerHTML = state.history.length
+        ? state.history.map(h =>
+            `<div class="item">
+              <span><strong>${h.date}</strong> · ${h.tripsCount} v · ${h.kmDiff} km</span>
+              <strong>$${h.gross}</strong>
+            </div>`
+          ).join("")
+        : `<div class="muted" style="text-align:center; padding:8px;">Aquí aparecerán los días que cierres.</div>`;
+
+      renderKmAndReport();
+    }
+
+    render();
   </script>
   <script>
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js");
-  }
-</script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js");
+    }
+  </script>
 </body>
 </html>
