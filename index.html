@@ -1,153 +1,248 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Murphs • Mandaditos</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-512.png" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0d131a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Mandaditos" />
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --ok:#16a34a; --warn:#d97706; --accent:#7c3aed; --blue:#2563eb; }
-    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--text); padding:14px; }
-    .wrap { max-width:480px; margin:0 auto; display:grid; gap:12px; }
-    .card { background:var(--card); border-radius:16px; padding:14px; }
-    .row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
-    .meta-box { background:#064e3b; border:1px solid #10b98155; border-radius:16px; padding:16px; text-align:center; }
-    .meta-num { font-size:2.1rem; font-weight:800; margin:6px 0; }
-    .grid-btns { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-    .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
-    button { border:0; border-radius:12px; padding:11px 8px; font-weight:700; color:#fff; cursor:pointer; font-size:.9rem; }
-    .btn-trip { background:var(--ok); }
-    .btn-other { background:var(--accent); }
-    .btn-tip { background:var(--warn); }
-    .btn-blue { background:var(--blue); }
-    .btn-sec { background:#334155; }
-    .btn-danger { background:#991b1b; }
-    input { width:100%; border-radius:10px; border:1px solid #334155; background:#0f172a; color:var(--text); padding:9px 10px; font-size:.9rem; }
-    label { font-size:.75rem; color:var(--muted); display:block; margin-bottom:4px; }
-    .list { display:grid; gap:6px; max-height:170px; overflow:auto; }
-    .item { display:flex; justify-content:space-between; align-items:center; background:#0f172a88; padding:8px 10px; border-radius:10px; font-size:.86rem; gap:6px; }
-    textarea { width:100%; min-height:96px; border-radius:12px; border:1px solid #334155; background:#0f172a; color:var(--text); padding:10px; font-size:.82rem; }
-    .muted { color:var(--muted); font-size:.8rem; }
-    .badge { font-size:.75rem; background:#0f172a; padding:4px 8px; border-radius:999px; color:#cbd5e1; }
+    :root {
+      --bg: #0b0f14;
+      --panel: #121820;
+      --panel-2: #17202b;
+      --border: #243040;
+      --text: #eef4fa;
+      --muted: #8696a8;
+      --accent: #10b981;
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --panel-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #059669;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding-bottom: 84px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+    }
+    .card-soft {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .muted { color: var(--muted); }
+    .nav-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: color-mix(in srgb, var(--panel) 94%, transparent);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      z-index: 40;
+    }
+    .nav-btn.active {
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+    }
+    .hidden-view { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card row">
-      <div>
-        <div style="font-weight:800;">MURPHS • MANDADITOS</div>
-        <div class="muted">Honda Cargo 150 • Cd. del Carmen</div>
-      </div>
-      <div class="badge" id="sprintBadge">Sprint: 1/30</div>
-    </div>
-
-    <div class="card row">
-      <div>
-        <div class="muted">Fondo Deuda / Préstamos</div>
-        <div style="font-weight:800;" id="debtText">$350 / $8,416</div>
-      </div>
-      <button class="btn-sec" onclick="addDebtPayment()">+ Abonar $100</button>
-    </div>
-
-    <div class="meta-box">
-      <div class="muted" style="color:#a7f3d0;">META DEL SPRINT DIARIO</div>
-      <div class="meta-num" id="goalDisplay">$892.00</div>
-      <div id="remainText">Faltan: $892.00 (0%)</div>
-    </div>
-
-    <!-- Kilometraje y gasolina -->
-    <div class="card">
-      <div class="row" style="margin-bottom:8px;">
-        <strong>Honda Cargo 150 • Odómetro</strong>
-        <span class="badge" id="kmTotalBadge">0 km hoy</span>
-      </div>
-      <div class="grid-3">
-        <div>
-          <label for="kmStart">Km inicio</label>
-          <input id="kmStart" type="number" inputmode="numeric" placeholder="Ej. 21400" oninput="updateKm()" />
-        </div>
-        <div>
-          <label for="kmEnd">Km fin</label>
-          <input id="kmEnd" type="number" inputmode="numeric" placeholder="Ej. 21485" oninput="updateKm()" />
-        </div>
-        <div>
-          <label for="gasToday">Gas ($)</label>
-          <input id="gasToday" type="number" inputmode="decimal" placeholder="0" oninput="updateGas()" />
+  <div class="max-w-md mx-auto px-3.5 pt-3.5 space-y-3">
+    <!-- Encabezado -->
+    <header class="card px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="./icon-512.png" alt="Murphs" class="w-10 h-10 rounded-xl object-cover border border-emerald-500/40 shrink-0" />
+        <div class="min-w-0">
+          <div class="text-sm font-extrabold tracking-wide truncate">MURPHS • MANDADITOS</div>
+          <div class="text-xs muted truncate">Honda Cargo 150 · Cd. del Carmen</div>
         </div>
       </div>
-    </div>
+      <button id="themeBtn" onclick="toggleTheme()" class="card-soft px-3 py-1.5 text-xs font-semibold shrink-0">Tema</button>
+    </header>
 
-    <!-- Botones de viaje -->
-    <div class="card">
-      <div class="grid-btns">
-        <button class="btn-trip" onclick="addTrip(40)">+$40</button>
-        <button class="btn-trip" onclick="addTrip(45)">+$45</button>
-        <button class="btn-trip" onclick="addTrip(50)">+$50</button>
-        <button class="btn-trip" onclick="addTrip(55)">+$55</button>
-        <button class="btn-trip" onclick="addTrip(60)">+$60</button>
-        <button class="btn-trip" onclick="addTrip(70)">+$70</button>
-      </div>
-      <div class="grid-2" style="margin-top:8px;">
-        <button class="btn-other" onclick="addCustomTrip()">Otro monto</button>
-        <button class="btn-tip" onclick="addTip()">+ Propina / extra</button>
-      </div>
-      <div class="row" style="margin-top:10px; background:#0f172a88; padding:8px 10px; border-radius:10px;">
-        <div>
-          <div style="font-size:.82rem; font-weight:700;">Corte de comida (4:00 pm)</div>
-          <div class="muted" id="lunchStatus">Sin registrar hoy</div>
+    <!-- VISTA 1: CARÁTULA PRINCIPAL -->
+    <main id="view-turno" class="space-y-3">
+      <section class="grid grid-cols-3 gap-2">
+        <button onclick="adjustDayPrompt()" class="card p-3 text-left">
+          <div class="text-[10px] font-bold tracking-wider muted uppercase">Días Sprint</div>
+          <div id="sprintDayText" class="text-xl font-black mt-0.5">1/30</div>
+          <div class="text-[11px] text-emerald-400 mt-0.5">Tocar p/ ajustar</div>
+        </button>
+        <button onclick="switchView('corte')" class="card p-3 text-left">
+          <div class="text-[10px] font-bold tracking-wider muted uppercase">Moto Honda</div>
+          <div id="motoStatusText" class="text-lg font-black text-emerald-400 mt-0.5">● OK</div>
+          <div id="motoKmMini" class="text-[11px] muted mt-0.5">0 km · Gas $0</div>
+        </button>
+        <button onclick="addDebtPrompt()" class="card p-3 text-left">
+          <div class="text-[10px] font-bold tracking-wider muted uppercase">Fondo Deuda</div>
+          <div id="debtAmtText" class="text-lg font-black mt-0.5">$350</div>
+          <div id="debtTotalText" class="text-[11px] muted mt-0.5">/ $8,416</div>
+        </button>
+      </section>
+
+      <section class="grid grid-cols-4 gap-2">
+        <div class="card-soft p-2.5 text-center">
+          <div class="text-[10px] font-bold text-emerald-400 uppercase">Neto</div>
+          <div id="kpiNet" class="text-base font-extrabold mt-0.5">$0</div>
+          <div class="text-[10px] muted">Post-gastos</div>
         </div>
-        <button class="btn-blue" style="padding:8px 12px;" onclick="saveLunchCut()">Registrar</button>
-      </div>
-    </div>
+        <div class="card-soft p-2.5 text-center">
+          <div class="text-[10px] font-bold text-sky-400 uppercase">Envíos</div>
+          <div id="kpiTrips" class="text-base font-extrabold mt-0.5">0</div>
+          <div class="text-[10px] muted">Realizados</div>
+        </div>
+        <div class="card-soft p-2.5 text-center">
+          <div class="text-[10px] font-bold text-amber-400 uppercase">Propina</div>
+          <div id="kpiTips" class="text-base font-extrabold mt-0.5">$0</div>
+          <div class="text-[10px] muted">Extras</div>
+        </div>
+        <div class="card-soft p-2.5 text-center">
+          <div class="text-[10px] font-bold text-rose-400 uppercase">Gastos</div>
+          <div id="kpiExp" class="text-base font-extrabold mt-0.5">$0</div>
+          <div class="text-[10px] muted">Gas/Moto</div>
+        </div>
+      </section>
 
-    <!-- Viajes de hoy -->
-    <div class="card">
-      <div class="row" style="margin-bottom:8px;">
-        <strong>Viajes de hoy (<span id="tripCount">0</span>)</strong>
-        <span class="muted">Bruto: <strong id="grossText">$0</strong></span>
-      </div>
-      <div class="list" id="tripList"></div>
-      <div class="grid-3" style="margin-top:10px;">
-        <button class="btn-sec" onclick="undoTrip()">Deshacer</button>
-        <button class="btn-sec" onclick="addExpense()">+ Taller/Extra</button>
-        <button class="btn-danger" onclick="closeDay()">Cerrar día</button>
-      </div>
-    </div>
+      <section class="card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold tracking-wider text-emerald-400 uppercase">● Meta del Sprint Diario</span>
+          <button onclick="editGoalPrompt()" class="card-soft px-2.5 py-1 text-xs font-semibold">Editar meta</button>
+        </div>
+        <div id="goalText" class="text-4xl font-black tracking-tight">$892.00</div>
+        <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+          <div id="goalBar" class="h-full bg-emerald-500 transition-all duration-300" style="width:0%"></div>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span id="remainText" class="muted">Faltan: $892.00 (0%)</span>
+          <span id="lunchMini" class="text-sky-400 font-semibold">Comida: --</span>
+        </div>
+      </section>
 
-    <!-- Corte de 4 líneas -->
-    <div class="card">
-      <div class="row" style="margin-bottom:6px;">
-        <strong>Corte de 4 líneas</strong>
-        <button class="btn-sec" style="padding:6px 10px;" onclick="copyReport()">Copiar</button>
-      </div>
-      <textarea id="reportBox" readonly></textarea>
-    </div>
+      <section class="card p-3.5 space-y-2.5">
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="addTrip(40)" class="bg-emerald-600 active:scale-95 text-white font-extrabold py-3 rounded-xl text-base">+$40</button>
+          <button onclick="addTrip(45)" class="bg-emerald-600 active:scale-95 text-white font-extrabold py-3 rounded-xl text-base">+$45</button>
+          <button onclick="addTrip(50)" class="bg-emerald-600 active:scale-95 text-white font-extrabold py-3 rounded-xl text-base">+$50</button>
+          <button onclick="addTrip(55)" class="bg-emerald-700 active:scale-95 text-white font-extrabold py-3 rounded-xl text-base">+$55</button>
+          <button onclick="addTrip(60)" class="bg-emerald-700 active:scale-95 text-white font-extrabold py-3 rounded-xl text-base">+$60</button>
+          <button onclick="addTrip(70)" class="bg-emerald-700 active:scale-95 text-white font-extrabold py-3 rounded-xl text-base">+$70</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="addCustomTrip()" class="bg-violet-600 active:scale-95 text-white font-bold py-2.5 rounded-xl text-sm">Otro monto</button>
+          <button onclick="addTip()" class="bg-amber-600 active:scale-95 text-white font-bold py-2.5 rounded-xl text-sm">+ Propina / Extra</button>
+        </div>
+      </section>
 
-    <!-- Historial guardado -->
-    <div class="card">
-      <div class="row" style="margin-bottom:8px;">
-        <strong>Historial (<span id="histCount">0</span> días)</strong>
-        <button class="btn-blue" style="padding:6px 10px; font-size:.8rem;" onclick="copyWeek()">Exportar / Copiar</button>
+      <section class="card p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold">Bitácora de hoy</span>
+          <span id="grossMini" class="muted">Bruto: $0</span>
+        </div>
+        <div id="tripList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button onclick="undoTrip()" class="card-soft py-2.5 text-xs font-bold">Deshacer</button>
+          <button onclick="addOtherExp()" class="card-soft py-2.5 text-xs font-bold">+ Taller/Extra</button>
+          <button onclick="closeDay()" class="bg-rose-700 active:scale-95 text-white py-2.5 text-xs font-extrabold rounded-xl">Cerrar día</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- VISTA 2: ODÓMETRO, CORTE COMIDA Y 4 LÍNEAS -->
+    <section id="view-corte" class="space-y-3 hidden-view">
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-extrabold">Odómetro y gasolina</h2>
+            <p class="text-xs muted">Honda Cargo 150 · inicio/fin del turno</p>
+          </div>
+          <span id="kmBadge" class="card-soft px-3 py-1 text-xs font-bold text-emerald-400">0 km hoy</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-[11px] muted block mb-1">Km inicio</label>
+            <input id="kmStart" type="number" inputmode="numeric" oninput="syncKm()" class="w-full card-soft px-3 py-2 text-sm" placeholder="Ej. 21400" />
+          </div>
+          <div>
+            <label class="text-[11px] muted block mb-1">Km fin</label>
+            <input id="kmEnd" type="number" inputmode="numeric" oninput="syncKm()" class="w-full card-soft px-3 py-2 text-sm" placeholder="Ej. 21490" />
+          </div>
+          <div>
+            <label class="text-[11px] muted block mb-1">Gasolina ($)</label>
+            <input id="gasInput" type="number" inputmode="decimal" oninput="syncGas()" class="w-full card-soft px-3 py-2 text-sm" placeholder="0" />
+          </div>
+        </div>
       </div>
-      <div class="list" id="histList"></div>
-    </div>
+
+      <div class="card p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold">Corte de comida (4:00 pm)</h2>
+            <p id="lunchDetail" class="text-xs muted">Referencia: $500–$600 · Sin registrar</p>
+          </div>
+          <button onclick="saveLunchCut()" class="bg-sky-600 active:scale-95 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold">Registrar corte</button>
+        </div>
+      </div>
+
+      <div class="card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold">Corte de 4 líneas</h2>
+          <button onclick="copyReport()" class="bg-emerald-600 active:scale-95 text-white px-3 py-1.5 rounded-xl text-xs font-bold">Copiar</button>
+        </div>
+        <textarea id="reportBox" readonly class="w-full h-32 card-soft p-3 text-xs leading-relaxed resize-none"></textarea>
+      </div>
+    </section>
+
+    <!-- VISTA 3: HISTORIAL SEMANAL -->
+    <section id="view-historial" class="space-y-3 hidden-view">
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold">Historial de días</h2>
+            <p id="histSummary" class="text-xs muted">0 días guardados</p>
+          </div>
+          <button onclick="exportWeek()" class="bg-sky-600 active:scale-95 text-white px-3 py-2 rounded-xl text-xs font-extrabold">Exportar / Copiar</button>
+        </div>
+        <div id="histList" class="space-y-2"></div>
+      </div>
+    </section>
   </div>
 
-  <script>
-    const KEY = "murphs_mandaditos_v2";
-    const GOAL = 892;
-    const DEBT_TOTAL = 8416;
+  <!-- Navegación inferior -->
+  <nav class="nav-bar">
+    <div class="max-w-md mx-auto grid grid-cols-3 gap-1.5 p-2">
+      <button id="nav-turno" onclick="switchView('turno')" class="nav-btn active py-2.5 rounded-xl text-xs font-extrabold">Turno</button>
+      <button id="nav-corte" onclick="switchView('corte')" class="nav-btn py-2.5 rounded-xl text-xs font-extrabold muted">Corte / Moto</button>
+      <button id="nav-historial" onclick="switchView('historial')" class="nav-btn py-2.5 rounded-xl text-xs font-extrabold muted">Historial</button>
+    </div>
+  </nav>
 
-    const defaultState = {
+  <script>
+    const KEY = "murphs_mandaditos_v3";
+    const DEBT_TOTAL = 8416;
+    const defaults = {
+      goal: 892,
       day: 1,
       debtPaid: 350,
+      theme: "dark",
       trips: [],
       tips: 0,
       gas: 0,
@@ -157,15 +252,28 @@
       lunchCut: null,
       history: []
     };
-
-    const state = Object.assign({}, defaultState, JSON.parse(localStorage.getItem(KEY) || "null") || {});
+    const state = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY) || "null") || {});
 
     function save() {
       localStorage.setItem(KEY, JSON.stringify(state));
       render();
     }
 
-    function addTrip(amount) { state.trips.push(amount); save(); }
+    function switchView(name) {
+      ["turno", "corte", "historial"].forEach(v => {
+        document.getElementById("view-" + v).classList.toggle("hidden-view", v !== name);
+        const btn = document.getElementById("nav-" + v);
+        btn.classList.toggle("active", v === name);
+        btn.classList.toggle("muted", v !== name);
+      });
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "light" ? "dark" : "light";
+      save();
+    }
+
+    function addTrip(n) { state.trips.push(n); save(); }
     function addCustomTrip() {
       const v = Number(prompt("Monto del viaje:"));
       if (v > 0) { state.trips.push(v); save(); }
@@ -174,44 +282,61 @@
       const v = Number(prompt("Propina / extra:"));
       if (v > 0) { state.tips += v; save(); }
     }
-    function addExpense() {
-      const v = Number(prompt("Gasto extra / taller (la gasolina va arriba):"));
+    function addOtherExp() {
+      const v = Number(prompt("Gasto taller / extra (la gasolina va en Corte / Moto):"));
       if (v > 0) { state.otherExp += v; save(); }
     }
-    function updateKm() {
+    function undoTrip() { state.trips.pop(); save(); }
+
+    function adjustDayPrompt() {
+      const v = Number(prompt("Día actual del sprint (1 a 30):", state.day));
+      if (v >= 1 && v <= 30) { state.day = Math.floor(v); save(); }
+    }
+
+    function editGoalPrompt() {
+      const v = Number(prompt("Meta diaria ($):", state.goal));
+      if (v > 0) { state.goal = v; save(); }
+    }
+
+    function addDebtPrompt() {
+      const v = Number(prompt("Abono al Fondo Deuda ($):", 100));
+      if (v > 0) { state.debtPaid = Math.min(DEBT_TOTAL, state.debtPaid + v); save(); }
+    }
+
+    function syncKm() {
       state.kmStart = document.getElementById("kmStart").value;
       state.kmEnd = document.getElementById("kmEnd").value;
       localStorage.setItem(KEY, JSON.stringify(state));
-      renderKmAndReport();
+      renderSecondary();
     }
-    function updateGas() {
-      state.gas = Number(document.getElementById("gasToday").value) || 0;
+
+    function syncGas() {
+      state.gas = Number(document.getElementById("gasInput").value) || 0;
       localStorage.setItem(KEY, JSON.stringify(state));
-      renderKmAndReport();
+      renderSecondary();
     }
+
+    function getKmDiff() {
+      const s = Number(state.kmStart);
+      const e = Number(state.kmEnd);
+      return (s > 0 && e >= s) ? (e - s) : 0;
+    }
+
     function saveLunchCut() {
-      const tripsSum = state.trips.reduce((a, b) => a + b, 0);
-      const gross = tripsSum + state.tips;
-      const now = new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
-      state.lunchCut = { time: now, gross, count: state.trips.length };
+      const gross = state.trips.reduce((a, b) => a + b, 0) + state.tips;
+      const time = new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+      state.lunchCut = { time, gross, count: state.trips.length };
       save();
     }
-    function addDebtPayment() {
-      state.debtPaid = Math.min(DEBT_TOTAL, state.debtPaid + 100);
-      save();
-    }
-    function undoTrip() { state.trips.pop(); save(); }
 
     function closeDay() {
       const tripsSum = state.trips.reduce((a, b) => a + b, 0);
       const gross = tripsSum + state.tips;
-      if (gross === 0 && !confirm("El día está en $0. ¿Seguro que quieres cerrarlo y avanzar?")) return;
-      if (!confirm("¿Cerrar el día y guardarlo en el historial?")) return;
+      if (!confirm(`¿Cerrar Día ${state.day}/30 y guardarlo en Historial?`)) return;
 
-      const kmDiff = getKmDiff();
-      const today = new Date().toLocaleDateString("es-MX", { day: "2-digit", month: "short" });
+      const date = new Date().toLocaleDateString("es-MX", { day: "2-digit", month: "short" });
       state.history.unshift({
-        date: today,
+        date,
         dayNum: state.day,
         tripsCount: state.trips.length,
         tripsSum,
@@ -219,9 +344,7 @@
         gross,
         gas: state.gas,
         otherExp: state.otherExp,
-        kmStart: state.kmStart || "-",
-        kmEnd: state.kmEnd || "-",
-        kmDiff,
+        kmDiff: getKmDiff(),
         lunch: state.lunchCut
       });
 
@@ -236,82 +359,95 @@
       save();
     }
 
-    function getKmDiff() {
-      const s = Number(state.kmStart);
-      const e = Number(state.kmEnd);
-      if (s > 0 && e >= s) return e - s;
-      return 0;
-    }
-
     function copyReport() {
       const box = document.getElementById("reportBox");
       box.select();
       navigator.clipboard?.writeText(box.value);
     }
 
-    function copyWeek() {
+    function exportWeek() {
       if (!state.history.length) return alert("Aún no hay días cerrados en el historial.");
       const lines = state.history.map(h =>
-        `${h.date} (D${h.dayNum}): $${h.gross} (${h.tripsCount} viajes) | Comida: ${h.lunch ? "$" + h.lunch.gross : "-"} | Km: ${h.kmDiff} | Gas: $${h.gas}`
+        `D${h.dayNum} (${h.date}): Bruto $${h.gross} (${h.tripsCount} v) | Comida ${h.lunch ? "$" + h.lunch.gross : "-"} | Km ${h.kmDiff} | Gas $${h.gas}`
       );
-      navigator.clipboard?.writeText("Historial Murphs • Mandaditos\n" + lines.join("\n"));
-      alert("Historial copiado al portapapeles.");
+      navigator.clipboard?.writeText("Semana Murphs • Mandaditos\n" + lines.join("\n"));
+      alert("Historial semanal copiado.");
     }
 
-    function renderKmAndReport() {
+    function renderSecondary() {
       const tripsSum = state.trips.reduce((a, b) => a + b, 0);
       const gross = tripsSum + state.tips;
-      const surplus = Math.max(0, gross - GOAL);
       const kmDiff = getKmDiff();
+      const totalExp = state.gas + state.otherExp;
+      const net = gross - totalExp;
+      const surplus = Math.max(0, net - state.goal);
 
-      document.getElementById("kmTotalBadge").textContent = `${kmDiff} km hoy`;
-      const today = new Date().toLocaleDateString("es-MX", { day: "2-digit", month: "short" });
+      document.getElementById("kmBadge").textContent = `${kmDiff} km hoy`;
+      document.getElementById("motoKmMini").textContent = `${kmDiff} km · Gas $${state.gas}`;
+      document.getElementById("kpiExp").textContent = `$${totalExp}`;
+      document.getElementById("kpiNet").textContent = `$${net}`;
+
+      const date = new Date().toLocaleDateString("es-MX", { day: "2-digit", month: "short" });
       const lunchTxt = state.lunchCut ? ` | Comida (${state.lunchCut.time}): $${state.lunchCut.gross}` : "";
       document.getElementById("reportBox").value =
-`Corte ${today} — Entrada: $${tripsSum.toFixed(2)} | Extras/obra: $${state.tips.toFixed(2)} (Meta: $${GOAL})
+`Corte ${date} — Entrada: $${tripsSum.toFixed(2)} | Extras/obra: $${state.tips.toFixed(2)} (Meta: $${state.goal})
 Moto: Gas $${state.gas.toFixed(2)} | Extra/taller: $${state.otherExp.toFixed(2)} | Km: ${kmDiff}
-Sobres: $${Math.min(gross, GOAL).toFixed(2)} -> [Sobres 1-12] / Préstamo Coppel: $${surplus.toFixed(2)}
+Sobres: $${Math.min(Math.max(0, net), state.goal).toFixed(2)} -> [Sobres 1-12] / Préstamo Coppel: $${surplus.toFixed(2)}
 Notas: Turno en Honda Cargo 150${lunchTxt}`;
     }
 
     function render() {
+      document.body.classList.toggle("light", state.theme === "light");
+      document.getElementById("themeBtn").textContent = state.theme === "light" ? "Oscuro" : "Claro";
+
       const tripsSum = state.trips.reduce((a, b) => a + b, 0);
       const gross = tripsSum + state.tips;
-      const pct = Math.min(100, Math.round((gross / GOAL) * 100));
-      const rem = Math.max(0, GOAL - gross);
+      const pct = Math.min(100, Math.round((gross / state.goal) * 100));
+      const rem = Math.max(0, state.goal - gross);
 
-      document.getElementById("sprintBadge").textContent = `Sprint: ${state.day}/30`;
-      document.getElementById("debtText").textContent = `$${state.debtPaid} / $${DEBT_TOTAL}`;
-      document.getElementById("goalDisplay").textContent = `$${GOAL.toFixed(2)}`;
+      document.getElementById("sprintDayText").textContent = `${state.day}/30`;
+      document.getElementById("debtAmtText").textContent = `$${state.debtPaid}`;
+      document.getElementById("debtTotalText").textContent = `/ $${DEBT_TOTAL.toLocaleString()}`;
+      document.getElementById("goalText").textContent = `$${state.goal.toFixed(2)}`;
+      document.getElementById("goalBar").style.width = `${pct}%`;
       document.getElementById("remainText").textContent = `Faltan: $${rem.toFixed(2)} (${pct}%)`;
-      document.getElementById("tripCount").textContent = state.trips.length;
-      document.getElementById("grossText").textContent = `$${gross}`;
+
+      document.getElementById("kpiTrips").textContent = state.trips.length;
+      document.getElementById("kpiTips").textContent = `$${state.tips}`;
+      document.getElementById("grossMini").textContent = `Bruto: $${gross}`;
 
       document.getElementById("kmStart").value = state.kmStart;
       document.getElementById("kmEnd").value = state.kmEnd;
-      document.getElementById("gasToday").value = state.gas || "";
+      document.getElementById("gasInput").value = state.gas || "";
 
-      document.getElementById("lunchStatus").textContent = state.lunchCut
-        ? `${state.lunchCut.time}: $${state.lunchCut.gross} (${state.lunchCut.count} viajes)`
-        : "Sin registrar hoy";
+      document.getElementById("lunchMini").textContent = state.lunchCut
+        ? `Comida (${state.lunchCut.time}): $${state.lunchCut.gross}`
+        : "Comida: --";
+      document.getElementById("lunchDetail").textContent = state.lunchCut
+        ? `Registrado a las ${state.lunchCut.time}: $${state.lunchCut.gross} (${state.lunchCut.count} viajes)`
+        : "Referencia: $500–$600 · Sin registrar";
 
-      const list = document.getElementById("tripList");
-      list.innerHTML = state.trips.length
-        ? state.trips.map((t, i) => `<div class="item"><span>Viaje #${i + 1}</span><strong>$${t}</strong></div>`).join("")
-        : `<div class="muted" style="text-align:center; padding:8px;">Aún sin viajes hoy. ¡Dale gas!</div>`;
+      const tripList = document.getElementById("tripList");
+      tripList.innerHTML = state.trips.length
+        ? state.trips.map((t, i) => `<div class="card-soft px-3 py-2 flex justify-between text-xs"><span>Viaje #${i + 1}</span><strong>$${t}</strong></div>`).join("")
+        : `<div class="text-xs muted text-center py-3">Sin viajes registrados hoy.</div>`;
 
-      document.getElementById("histCount").textContent = state.history.length;
-      const hList = document.getElementById("histList");
-      hList.innerHTML = state.history.length
+      const totalHist = state.history.reduce((a, b) => a + b.gross, 0);
+      document.getElementById("histSummary").textContent = `${state.history.length} días · Acumulado $${totalHist.toLocaleString()}`;
+      const histList = document.getElementById("histList");
+      histList.innerHTML = state.history.length
         ? state.history.map(h =>
-            `<div class="item">
-              <span><strong>${h.date}</strong> · ${h.tripsCount} v · ${h.kmDiff} km</span>
-              <strong>$${h.gross}</strong>
+            `<div class="card-soft p-3 flex items-center justify-between text-xs">
+              <div>
+                <div class="font-extrabold">Día ${h.dayNum}/30 · ${h.date}</div>
+                <div class="muted">${h.tripsCount} viajes · ${h.kmDiff} km · Gas $${h.gas}${h.lunch ? " · Comida $" + h.lunch.gross : ""}</div>
+              </div>
+              <div class="text-sm font-black text-emerald-400">$${h.gross}</div>
             </div>`
           ).join("")
-        : `<div class="muted" style="text-align:center; padding:8px;">Aquí aparecerán los días que cierres.</div>`;
+        : `<div class="text-xs muted text-center py-4">Al cerrar cada día aparecerá aquí.</div>`;
 
-      renderKmAndReport();
+      renderSecondary();
     }
 
     render();
