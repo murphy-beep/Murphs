@@ -224,20 +224,88 @@
         <div id="histList" class="space-y-2"></div>
       </div>
     </section>
+
+    <!-- VISTA 4: META HONDA NX500 -->
+    <section id="view-nx500" class="space-y-3 hidden-view">
+      <div class="card overflow-hidden">
+        <div class="relative bg-slate-900">
+          <img id="nxPhoto" src="./nx500.jpg" alt="Honda NX500 2026" class="w-full h-48 object-cover" onerror="this.src='./icon-512.png'" />
+          <label class="absolute bottom-2.5 right-2.5 card-soft px-3 py-1.5 text-[11px] font-bold cursor-pointer">
+            Cambiar foto
+            <input id="nxPhotoInput" type="file" accept="image/*" class="hidden" onchange="handleNxPhoto(event)" />
+          </label>
+        </div>
+        <div class="p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-bold tracking-wider text-emerald-400 uppercase">Meta de Ahorro</div>
+              <h2 class="text-lg font-black leading-tight">Honda NX500 (2026)</h2>
+              <p class="text-xs muted">Moto + emplacamiento + seguro</p>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] muted uppercase">Objetivo</div>
+              <div id="nxGoalText" class="text-sm font-extrabold">$150,000</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="card-soft p-3">
+              <div class="text-[10px] font-bold text-emerald-400 uppercase">Ahorrado</div>
+              <div id="nxSavedText" class="text-xl font-black mt-0.5">$0.00</div>
+            </div>
+            <div class="card-soft p-3">
+              <div class="text-[10px] font-bold text-amber-400 uppercase">Te falta</div>
+              <div id="nxRemainText" class="text-xl font-black mt-0.5">$150,000.00</div>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden">
+              <div id="nxBar" class="h-full bg-emerald-500 transition-all duration-300" style="width:0%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] muted">
+              <span id="nxPctText">0.0% completado</span>
+              <span id="nxCountText">0 abonos</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <form onsubmit="addNxEntry(event)" class="card p-4 space-y-2.5">
+        <div class="text-sm font-extrabold">Registrar entrada a NX500</div>
+        <div class="grid grid-cols-5 gap-2">
+          <input id="nxAmount" type="number" step="0.01" min="0.01" inputmode="decimal" required placeholder="Monto ($)" class="col-span-2 card-soft px-3 py-2.5 text-sm" />
+          <input id="nxNote" type="text" placeholder="Nota (ej. Pico, CETES)" class="col-span-3 card-soft px-3 py-2.5 text-sm" />
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 active:scale-95 text-white font-extrabold py-2.5 rounded-xl text-sm">
+          Guardar abono y acortar meta
+        </button>
+      </form>
+
+      <div class="card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold">Historial de entradas</h3>
+          <span class="text-[11px] muted">Sin tocar los $892</span>
+        </div>
+        <div id="nxLogList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+      </div>
+    </section>
   </div>
 
   <!-- Navegación inferior -->
   <nav class="nav-bar">
-    <div class="max-w-md mx-auto grid grid-cols-3 gap-1.5 p-2">
-      <button id="nav-turno" onclick="switchView('turno')" class="nav-btn active py-2.5 rounded-xl text-xs font-extrabold">Turno</button>
-      <button id="nav-corte" onclick="switchView('corte')" class="nav-btn py-2.5 rounded-xl text-xs font-extrabold muted">Corte / Moto</button>
-      <button id="nav-historial" onclick="switchView('historial')" class="nav-btn py-2.5 rounded-xl text-xs font-extrabold muted">Historial</button>
+    <div class="max-w-md mx-auto grid grid-cols-4 gap-1 p-2">
+      <button id="nav-turno" onclick="switchView('turno')" class="nav-btn active py-2.5 rounded-xl text-[11px] font-extrabold">Turno</button>
+      <button id="nav-corte" onclick="switchView('corte')" class="nav-btn py-2.5 rounded-xl text-[11px] font-extrabold muted">Corte/Moto</button>
+      <button id="nav-historial" onclick="switchView('historial')" class="nav-btn py-2.5 rounded-xl text-[11px] font-extrabold muted">Historial</button>
+      <button id="nav-nx500" onclick="switchView('nx500')" class="nav-btn py-2.5 rounded-xl text-[11px] font-extrabold muted">NX500</button>
     </div>
   </nav>
 
   <script>
     const KEY = "murphs_mandaditos_v3";
     const DEBT_TOTAL = 8416;
+    const NX_GOAL = 150000;
     const defaults = {
       goal: 892,
       day: 1,
@@ -250,9 +318,14 @@
       kmStart: "",
       kmEnd: "",
       lunchCut: null,
-      history: []
+      history: [],
+      nxGoal: NX_GOAL,
+      nxPhoto: "",
+      nxEntries: []
     };
     const state = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY) || "null") || {});
+    if (!Array.isArray(state.nxEntries)) state.nxEntries = [];
+    if (!state.nxGoal) state.nxGoal = NX_GOAL;
 
     function save() {
       localStorage.setItem(KEY, JSON.stringify(state));
@@ -260,7 +333,7 @@
     }
 
     function switchView(name) {
-      ["turno", "corte", "historial"].forEach(v => {
+      ["turno", "corte", "historial", "nx500"].forEach(v => {
         document.getElementById("view-" + v).classList.toggle("hidden-view", v !== name);
         const btn = document.getElementById("nav-" + v);
         btn.classList.toggle("active", v === name);
@@ -374,6 +447,74 @@
       alert("Historial semanal copiado.");
     }
 
+    function addNxEntry(e) {
+      e.preventDefault();
+      const amtInput = document.getElementById("nxAmount");
+      const noteInput = document.getElementById("nxNote");
+      const amount = Number(amtInput.value);
+      if (!(amount > 0)) return;
+      const date = new Date().toLocaleDateString("es-MX", { day: "2-digit", month: "short" });
+      state.nxEntries.unshift({
+        id: Date.now(),
+        date,
+        amount,
+        note: (noteInput.value || "").trim() || "Abono NX500"
+      });
+      amtInput.value = "";
+      noteInput.value = "";
+      save();
+    }
+
+    function deleteNxEntry(id) {
+      if (!confirm("¿Eliminar este abono de NX500?")) return;
+      state.nxEntries = state.nxEntries.filter(item => item.id !== id);
+      save();
+    }
+
+    function handleNxPhoto(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.nxPhoto = String(reader.result || "");
+        save();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderNx() {
+      const goal = state.nxGoal || NX_GOAL;
+      const saved = state.nxEntries.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      const remain = Math.max(0, goal - saved);
+      const pct = Math.min(100, (saved / goal) * 100);
+
+      const photoEl = document.getElementById("nxPhoto");
+      photoEl.src = state.nxPhoto || "./nx500.jpg";
+
+      document.getElementById("nxGoalText").textContent = `$${goal.toLocaleString("es-MX")}`;
+      document.getElementById("nxSavedText").textContent = `$${saved.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById("nxRemainText").textContent = `$${remain.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById("nxBar").style.width = `${pct.toFixed(1)}%`;
+      document.getElementById("nxPctText").textContent = `${pct.toFixed(1)}% completado`;
+      document.getElementById("nxCountText").textContent = `${state.nxEntries.length} ${state.nxEntries.length === 1 ? "abono" : "abonos"}`;
+
+      const logList = document.getElementById("nxLogList");
+      logList.innerHTML = state.nxEntries.length
+        ? state.nxEntries.map(item =>
+            `<div class="card-soft px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <div class="font-bold truncate">${item.note}</div>
+                <div class="muted">${item.date}</div>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <span class="font-black text-emerald-400">+$${Number(item.amount).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                <button onclick="deleteNxEntry(${item.id})" class="text-rose-400 font-bold px-1.5 py-0.5">✕</button>
+              </div>
+            </div>`
+          ).join("")
+        : `<div class="text-xs muted text-center py-4">Aún no hay entradas. Cada abono acortará los $150,000.</div>`;
+    }
+
     function renderSecondary() {
       const tripsSum = state.trips.reduce((a, b) => a + b, 0);
       const gross = tripsSum + state.tips;
@@ -448,6 +589,7 @@ Notas: Turno en Honda Cargo 150${lunchTxt}`;
         : `<div class="text-xs muted text-center py-4">Al cerrar cada día aparecerá aquí.</div>`;
 
       renderSecondary();
+      renderNx();
     }
 
     render();
