@@ -327,6 +327,22 @@
     if (!Array.isArray(state.nxEntries)) state.nxEntries = [];
     if (!state.nxGoal) state.nxGoal = NX_GOAL;
 
+    function getNowTime() {
+      return new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", hour12: false });
+    }
+
+    function getTripAmount(t) {
+      return typeof t === "number" ? t : Number(t && t.amount ? t.amount : 0);
+    }
+
+    function getTripTime(t) {
+      return (t && typeof t === "object" && t.time) ? t.time : "";
+    }
+
+    function getTripsSum() {
+      return state.trips.reduce((a, b) => a + getTripAmount(b), 0);
+    }
+
     function save() {
       localStorage.setItem(KEY, JSON.stringify(state));
       render();
@@ -346,19 +362,29 @@
       save();
     }
 
-    function addTrip(n) { state.trips.push(n); save(); }
+    function addTrip(n) {
+      state.trips.push({ amount: n, time: getNowTime() });
+      save();
+    }
+
     function addCustomTrip() {
       const v = Number(prompt("Monto del viaje:"));
-      if (v > 0) { state.trips.push(v); save(); }
+      if (v > 0) {
+        state.trips.push({ amount: v, time: getNowTime() });
+        save();
+      }
     }
+
     function addTip() {
       const v = Number(prompt("Propina / extra:"));
       if (v > 0) { state.tips += v; save(); }
     }
+
     function addOtherExp() {
       const v = Number(prompt("Gasto taller / extra (la gasolina va en Corte / Moto):"));
       if (v > 0) { state.otherExp += v; save(); }
     }
+
     function undoTrip() { state.trips.pop(); save(); }
 
     function adjustDayPrompt() {
@@ -396,14 +422,14 @@
     }
 
     function saveLunchCut() {
-      const gross = state.trips.reduce((a, b) => a + b, 0) + state.tips;
-      const time = new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+      const gross = getTripsSum() + state.tips;
+      const time = getNowTime();
       state.lunchCut = { time, gross, count: state.trips.length };
       save();
     }
 
     function closeDay() {
-      const tripsSum = state.trips.reduce((a, b) => a + b, 0);
+      const tripsSum = getTripsSum();
       const gross = tripsSum + state.tips;
       if (!confirm(`¿Cerrar Día ${state.day}/30 y guardarlo en Historial?`)) return;
 
@@ -413,6 +439,7 @@
         dayNum: state.day,
         tripsCount: state.trips.length,
         tripsSum,
+        trips: state.trips.slice(),
         tips: state.tips,
         gross,
         gas: state.gas,
@@ -440,11 +467,14 @@
 
     function exportWeek() {
       if (!state.history.length) return alert("Aún no hay días cerrados en el historial.");
-      const lines = state.history.map(h =>
-        `D${h.dayNum} (${h.date}): Bruto $${h.gross} (${h.tripsCount} v) | Comida ${h.lunch ? "$" + h.lunch.gross : "-"} | Km ${h.kmDiff} | Gas $${h.gas}`
-      );
+      const lines = state.history.map(h => {
+        const hours = Array.isArray(h.trips)
+          ? h.trips.map(t => `${getTripTime(t) || "--"}=$${getTripAmount(t)}`).join(", ")
+          : "";
+        return `D${h.dayNum} (${h.date}): Bruto $${h.gross} (${h.tripsCount} v) | Comida ${h.lunch ? "$" + h.lunch.gross : "-"} | Km ${h.kmDiff} | Gas $${h.gas}${hours ? " | Horas: [" + hours + "]" : ""}`;
+      });
       navigator.clipboard?.writeText("Semana Murphs • Mandaditos\n" + lines.join("\n"));
-      alert("Historial semanal copiado.");
+      alert("Historial semanal copiado (con horarios si existen).");
     }
 
     function addNxEntry(e) {
@@ -516,7 +546,7 @@
     }
 
     function renderSecondary() {
-      const tripsSum = state.trips.reduce((a, b) => a + b, 0);
+      const tripsSum = getTripsSum();
       const gross = tripsSum + state.tips;
       const kmDiff = getKmDiff();
       const totalExp = state.gas + state.otherExp;
@@ -541,7 +571,7 @@ Notas: Turno en Honda Cargo 150${lunchTxt}`;
       document.body.classList.toggle("light", state.theme === "light");
       document.getElementById("themeBtn").textContent = state.theme === "light" ? "Oscuro" : "Claro";
 
-      const tripsSum = state.trips.reduce((a, b) => a + b, 0);
+      const tripsSum = getTripsSum();
       const gross = tripsSum + state.tips;
       const pct = Math.min(100, Math.round((gross / state.goal) * 100));
       const rem = Math.max(0, state.goal - gross);
@@ -570,7 +600,14 @@ Notas: Turno en Honda Cargo 150${lunchTxt}`;
 
       const tripList = document.getElementById("tripList");
       tripList.innerHTML = state.trips.length
-        ? state.trips.map((t, i) => `<div class="card-soft px-3 py-2 flex justify-between text-xs"><span>Viaje #${i + 1}</span><strong>$${t}</strong></div>`).join("")
+        ? state.trips.map((t, i) => {
+            const amt = getTripAmount(t);
+            const timeTxt = getTripTime(t);
+            return `<div class="card-soft px-3 py-2 flex justify-between text-xs">
+              <span>Viaje #${i + 1}${timeTxt ? ` · ${timeTxt}` : ""}</span>
+              <strong>$${amt}</strong>
+            </div>`;
+          }).join("")
         : `<div class="text-xs muted text-center py-3">Sin viajes registrados hoy.</div>`;
 
       const totalHist = state.history.reduce((a, b) => a + b.gross, 0);
